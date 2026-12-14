@@ -305,12 +305,19 @@
       :defs $ {}
         'add $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn add (db op-data op-id op-time)
-            decode-map-as
-              let
-                  child-path $ conj op-data :children op-id
-                  new-leaf $ assoc schema/leaf :id op-id
-                -> db $ assoc-in child-path new-leaf
-              Map Tag $ Map Tag unfolding-leaf.schema/LeafField
+            let
+                new-leaf $ assoc schema/leaf :id op-id
+              update-db-leaf db op-data $ fn (leaf)
+                hint-fn $ Fn (Map Tag schema/LeafField)
+                  -> $ Map Tag schema/LeafField
+                let
+                    children $ match (get leaf :children)
+                      (:some field)
+                        match field
+                          (String _s) ({})
+                          (Map m) m
+                      (:none) ({})
+                  assoc leaf :children $ assoc children op-id new-leaf
           :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
@@ -329,15 +336,69 @@
               -> $ Map Tag $ Map Tag schema/LeafField
         'text $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn text (db path value)
-            decode-map-as
-              assoc-in db (conj path :text) value
-              Map Tag $ Map Tag unfolding-leaf.schema/LeafField
+            update-db-leaf db path $ fn (leaf)
+              hint-fn $ Fn (Map Tag schema/LeafField)
+                -> $ Map Tag schema/LeafField
+              assoc leaf :text value
           :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
             List schema/PathKey
             , String
               -> $ Map Tag $ Map Tag schema/LeafField
+        'update-db-leaf $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn update-db-leaf (db path f)
+            match (first path)
+              (:some root-step)
+                match root-step
+                  (Tag root-key)
+                    match (get db root-key)
+                      (:some root-leaf)
+                        assoc db root-key $ update-leaf-in root-leaf (rest path) f
+                      (:none) db
+                  (String _s) db
+              (:none) db
+          :examples $ []
+          :schema $ quote $ Fn
+            Map Tag $ Map Tag schema/LeafField
+            List schema/PathKey
+            Fn (Map Tag schema/LeafField)
+              -> $ Map Tag schema/LeafField
+            -> $ Map Tag $ Map Tag schema/LeafField
+        'update-leaf-in $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn update-leaf-in (leaf steps f)
+            if (empty? steps) (f leaf)
+              match (first steps)
+                (:some step)
+                  match step
+                    (Tag k)
+                      if (= k :children)
+                        let
+                            rest-steps $ rest steps
+                          match (first rest-steps)
+                            (:some id-step)
+                              match id-step
+                                (String child-id)
+                                  match (get leaf :children)
+                                    (:some field)
+                                      match field
+                                        (String _s) leaf
+                                        (Map children)
+                                          match (get children child-id)
+                                            (:some child-leaf)
+                                              assoc leaf :children $ assoc children child-id $ update-leaf-in child-leaf (rest rest-steps) f
+                                            (:none) leaf
+                                    (:none) leaf
+                                (Tag _t) leaf
+                            (:none) leaf
+                        , leaf
+                    (String _s) leaf
+                (:none) leaf
+          :examples $ []
+          :schema $ quote $ Fn (Map Tag schema/LeafField) (List schema/PathKey)
+            Fn (Map Tag schema/LeafField)
+              -> $ Map Tag schema/LeafField
+            -> $ Map Tag schema/LeafField
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns unfolding-leaf.updater.leaf
           :require $ unfolding-leaf.schema :as schema
