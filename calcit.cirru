@@ -70,9 +70,6 @@
         'handle-add $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn handle-add (path)
             fn (e d!)
-              hint-fn $ Fn respo.schema/RespoEvent
-                Fn Op $ -> Unit
-                -> Unit
               d! $ Op :leaf/add path
               , &unit
           :examples $ []
@@ -83,9 +80,6 @@
         'handle-input $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn handle-input (path)
             fn (e d!)
-              hint-fn $ Fn respo.schema/RespoEvent
-                Fn Op $ -> Unit
-                -> Unit
               d! $ Op :leaf/set-text path $ decode-map-as (:value e) 'String
               , &unit
           :examples $ []
@@ -96,9 +90,6 @@
         'handle-rm $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn handle-rm (path)
             fn (e d!)
-              hint-fn $ Fn respo.schema/RespoEvent
-                Fn Op $ -> Unit
-                -> Unit
               d! $ Op :leaf/rm path
               , &unit
           :examples $ []
@@ -163,18 +154,12 @@
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ typed-reel/record-op updater @*reel op (generate-id!) (host/now-ms)
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (render-app!)
-            add-watch! *reel :changes $ fn (r p)
-              hint-fn $ Fn
-                reel.typed/State schema/Op $ Map Tag $ Map Tag schema/LeafField
-                reel.typed/State schema/Op $ Map Tag $ Map Tag schema/LeafField
-                -> Unit
-              render-app!
-            println "|App started."
+          :code $ quote $ defn main! () (render-app!) (println "|App started.")
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'mount-target $ %{} 'CodeEntry (:doc |)
@@ -293,9 +278,7 @@
                   , |text-op 1
                 removed $ updater renamed (Op :leaf/rm child-path) |remove-op 2
               assert= expected-added added
-              assert=
-                assoc-in expected-added (conj child-path :text) |hello
-                , renamed
+              assert= (leaf/text expected-added child-path |hello) renamed
               assert= initial removed
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns unfolding-leaf.updater
@@ -308,8 +291,6 @@
             let
                 new-leaf $ assoc schema/leaf :id op-id
               update-db-leaf db op-data $ fn (leaf)
-                hint-fn $ Fn (Map Tag schema/LeafField)
-                  -> $ Map Tag schema/LeafField
                 let
                     children $ match (get leaf :children)
                       (:some field)
@@ -324,10 +305,56 @@
             List schema/PathKey
             , String Number
               -> $ Map Tag $ Map Tag schema/LeafField
+        'dissoc-leaf-in $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn dissoc-leaf-in (leaf steps)
+            match (first steps)
+              (:some step)
+                match step
+                  (Tag k)
+                    if (= k :children)
+                      let
+                          rest-steps $ rest steps
+                        match (first rest-steps)
+                          (:some id-step)
+                            match id-step
+                              (String child-id)
+                                let
+                                    more-steps $ rest rest-steps
+                                  match (get leaf :children)
+                                    (:some field)
+                                      match field
+                                        (String _s) leaf
+                                        (Map children)
+                                          if (empty? more-steps)
+                                            assoc leaf :children $ dissoc children child-id
+                                            match (get children child-id)
+                                              (:some child-leaf)
+                                                assoc leaf :children $ assoc children child-id $ dissoc-leaf-in child-leaf more-steps
+                                              (:none) leaf
+                                    (:none) leaf
+                              (Tag _t) leaf
+                          (:none) leaf
+                      , leaf
+                  (String _s) leaf
+              (:none) leaf
+          :examples $ []
+          :schema $ quote $ Fn (Map Tag schema/LeafField) (List schema/PathKey)
+            -> $ Map Tag schema/LeafField
         'rm $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn rm (db op-data op-id op-time)
-            decode-map-as (dissoc-in db op-data)
-              Map Tag $ Map Tag unfolding-leaf.schema/LeafField
+            match (first op-data)
+              (:some root-step)
+                match root-step
+                  (Tag root-key)
+                    let
+                        rest-steps $ rest op-data
+                      if (empty? rest-steps) (dissoc db root-key)
+                        match (get db root-key)
+                          (:some root-leaf)
+                            assoc db root-key $ dissoc-leaf-in root-leaf rest-steps
+                          (:none) db
+                  (String _s) db
+              (:none) db
           :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
@@ -336,10 +363,7 @@
               -> $ Map Tag $ Map Tag schema/LeafField
         'text $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn text (db path value)
-            update-db-leaf db path $ fn (leaf)
-              hint-fn $ Fn (Map Tag schema/LeafField)
-                -> $ Map Tag schema/LeafField
-              assoc leaf :text value
+            update-db-leaf db path $ fn (leaf) (assoc leaf :text value)
           :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
