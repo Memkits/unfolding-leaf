@@ -6,6 +6,8 @@ A very simple mind map toolkit in Respo.
 
 Demo http://repo.tiye.me/Memkits/unfolding-leaf/
 
+Source: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/unfolding-leaf" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>
+
 ### 当前版本
 
 使用正式 Calcit 和 `@calcit/procs` 0.62.0，升级后重新安装依赖并构建。当前正式依赖为 Reel 0.11.23、Respo 0.20.14、UI 0.16.17，传递 JS FFI 0.2.45 和 Router 0.12.30。原节点 Map、路径和 `:leaf/text` 列表事件继续可用。渲染入口将节点树检查为递归的 `LeafView`，子节点递归渲染直接读取具名字段。Reel 与 updater 知道顶层每项都是节点 Map，渲染入口直接读取根节点。

@@ -3,41 +3,37 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |unfolding-leaf
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'unfolding-leaf.main/main!) (:mode :js) (:reload-fn 'unfolding-leaf.main/reload!) (:target :browser)
-      :feature-policy $ {}
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
+    {} (:init-fn 'unfolding-leaf.main/main!) (:reload-fn 'unfolding-leaf.main/reload!) (:target :browser)
+      :modules $ [] |js-ffi/
       :type-slots $ {} $ :dispatch-op 'unfolding-leaf.schema/Op
   :files $ {}
     'unfolding-leaf.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel)
             let
                 store $ :store reel
                 leaf $ .unwrap $ get store :leaf
               div ({})
                 comp-leaf leaf $ [] :leaf
-          :examples $ []
           :schema $ quote $ Fn
             reel.typed/State unfolding-leaf.schema/Op $ Map Tag $ Map Tag unfolding-leaf.schema/LeafField
             -> respo.schema/Component
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.comp.container
-          :require
-            hsl.core :refer $ hsl
-            respo.core :refer $ defcomp cursor-> div span <>
-            respo.comp.inspect :refer $ comp-inspect
-            unfolding-leaf.comp.leaf :refer $ comp-leaf
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.comp.container $ :require
+          hsl.core :refer $ hsl
+          respo.core :refer $ defcomp cursor-> div span <>
+          respo.comp.inspect :refer $ comp-inspect
+          unfolding-leaf.comp.leaf :refer $ comp-leaf
     'unfolding-leaf.comp.leaf $ %{} 'FileEntry
       :defs $ {}
-        'comp-leaf $ %{} 'CodeEntry (:doc |)
+        'comp-leaf $ %{} 'CodeEntry
           :code $ quote $ defn comp-leaf (leaf path)
             comp-node
               decode-map-as (dissoc leaf :id) 'unfolding-leaf.schema/LeafView
               , path
-          :examples $ []
           :schema $ quote $ Fn (Map Tag V) (List unfolding-leaf.schema/PathKey) (-> respo.schema/Component) (:generics V)
-        'comp-node $ %{} 'CodeEntry (:doc |)
+        'comp-node $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-node (leaf path)
             let
                 leaf-text $ .unwrap-or (:text leaf) |
@@ -65,63 +61,56 @@
                       Some $ button $ {} (:inner-text |rm) (:style style-button)
                         :on $ {} $ :click (handle-rm path)
                       , None
-          :examples $ []
           :schema $ quote $ Fn unfolding-leaf.schema/LeafView (List unfolding-leaf.schema/PathKey) (-> respo.schema/Component)
-        'handle-add $ %{} 'CodeEntry (:doc |)
+        'handle-add $ %{} 'CodeEntry
           :code $ quote $ defn handle-add (path)
             fn (e d!)
               d! $ Op :leaf/add path
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (List unfolding-leaf.schema/PathKey)
             -> $ Fn respo.schema/RespoEvent
               Fn Op $ -> Unit
               -> Unit
-        'handle-input $ %{} 'CodeEntry (:doc |)
+        'handle-input $ %{} 'CodeEntry
           :code $ quote $ defn handle-input (path)
             fn (e d!)
               d! $ Op :leaf/set-text path $ decode-map-as (:value e) 'String
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (List unfolding-leaf.schema/PathKey)
             -> $ Fn respo.schema/RespoEvent
               Fn Op $ -> Unit
               -> Unit
-        'handle-rm $ %{} 'CodeEntry (:doc |)
+        'handle-rm $ %{} 'CodeEntry
           :code $ quote $ defn handle-rm (path)
             fn (e d!)
               d! $ Op :leaf/rm path
               , &unit
-          :examples $ []
           :schema $ quote $ Fn (List unfolding-leaf.schema/PathKey)
             -> $ Fn respo.schema/RespoEvent
               Fn Op $ -> Unit
               -> Unit
-        'style-button $ %{} 'CodeEntry (:doc |)
+        'style-button $ %{} 'CodeEntry
           :code $ quote $ def style-button
             {} (:outline |none) (:border |none)
               :color $ hsl 0 0 90
               :background-color $ hsl 0 0 100
               :font-size |10px
               :line-height 1
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-        'style-input $ %{} 'CodeEntry (:doc |)
+        'style-input $ %{} 'CodeEntry
           :code $ quote $ defn style-input (text)
             {} (:font-size |14px) (:line-height 1.6) (:padding "|0 8px") (:border |none) (:outline |none) (:text-align |left)
               :background-color $ if (= text |) (hsl 0 80 96) (hsl 200 80 100)
               :color $ hsl 0 0 60
               :font-family |Verdana
               :width $ &max 80 $ + 16 (meature-width text |16px |Verdana)
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Map Tag respo-ui.schema/StyleValue
-        'style-leaf $ %{} 'CodeEntry (:doc |)
+        'style-leaf $ %{} 'CodeEntry
           :code $ quote $ def style-leaf
             {} (:display |flex) (:align-items |center)
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-        'style-list $ %{} 'CodeEntry (:doc |)
+        'style-list $ %{} 'CodeEntry
           :code $ quote $ def style-list
             {} (:display |flex) (:flex-direction |column) (:align-items |flex-start)
               :border-color $ hsl 200 70 80
@@ -130,116 +119,99 @@
               :margin "|0px 0"
               :border-radius |16px
               :padding "|8px 0 0px 8px"
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-        'style-toolbar $ %{} 'CodeEntry (:doc |)
+        'style-toolbar $ %{} 'CodeEntry
           :code $ quote $ def style-toolbar
             {} $ :padding "|0 8px"
-          :examples $ []
           :schema $ quote $ Map Tag respo-ui.schema/StyleValue
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.comp.leaf
-          :require
-            respo.core :refer $ defcomp list-> div span input button
-            respo-ui.core :refer $ hsl
-            unfolding-leaf.schema :refer $ Op
-            unfolding-leaf.util.width :refer $ meature-width
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.comp.leaf $ :require
+          respo.core :refer $ defcomp list-> div span input button
+          respo-ui.core :refer $ hsl
+          unfolding-leaf.schema :refer $ Op
+          unfolding-leaf.util.width :refer $ meature-width
     'unfolding-leaf.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed-reel/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref
             reel.typed/State schema/Op $ Map Tag $ Map Tag schema/LeafField
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             reset! *reel $ typed-reel/record-op updater @*reel op (generate-id!) (host/now-ms)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (render-app!) (println "|App started.")
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
             let
                 document-host $ js-cast js/document 'respo.dom/DomDocument
               document-host .query-selector |.app
-          :examples $ []
           :schema $ quote $ Fn
             -> $ JsNullish respo.dom/DomElement
             :features :js-ffi
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! () (clear-cache!)
             reset! *reel $ typed-reel/refresh updater @*reel schema/store
             render-app!
             println "|Code updated."
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render! (mount-target) (comp-container @*reel) dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.main
-          :require
-            respo.core :refer $ render! clear-cache!
-            unfolding-leaf.comp.container :refer $ comp-container
-            unfolding-leaf.updater :refer $ updater
-            unfolding-leaf.schema :as schema
-            reel.typed :as typed-reel
-            js-ffi.shared :as host
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.main $ :require
+          respo.core :refer $ render! clear-cache!
+          unfolding-leaf.comp.container :refer $ comp-container
+          unfolding-leaf.updater :refer $ updater
+          unfolding-leaf.schema :as schema
+          reel.typed :as typed-reel
+          js-ffi.shared :as host
     'unfolding-leaf.schema $ %{} 'FileEntry
       :defs $ {}
-        'LeafField $ %{} 'CodeEntry (:doc |)
+        'LeafField $ %{} 'CodeEntry
           :code $ quote $ defunion LeafField String
             Map String $ Map Tag unfolding-leaf.schema/LeafField
-          :examples $ []
           :schema $ quote UnionDef
-        'LeafView $ %{} 'CodeEntry (:doc |)
+        'LeafView $ %{} 'CodeEntry
           :code $ quote $ defstruct LeafView
             :id $ Option String
             :text $ Option String
             :children $ Option $ Map String unfolding-leaf.schema/LeafView
-          :examples $ []
           :schema $ quote StructDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :leaf/add $ List unfolding-leaf.schema/PathKey
             :leaf/text $ List unfolding-leaf.schema/TextOperand
             :leaf/set-text (List unfolding-leaf.schema/PathKey) String
             :leaf/rm $ List unfolding-leaf.schema/PathKey
-          :examples $ []
           :schema $ quote EnumDef
-        'PathKey $ %{} 'CodeEntry (:doc |)
+        'PathKey $ %{} 'CodeEntry
           :code $ quote $ defunion PathKey Tag String
-          :examples $ []
           :schema $ quote UnionDef
-        'TextOperand $ %{} 'CodeEntry (:doc |)
+        'TextOperand $ %{} 'CodeEntry
           :code $ quote $ defunion TextOperand (List unfolding-leaf.schema/PathKey) String
-          :examples $ []
           :schema $ quote UnionDef
-        'leaf $ %{} 'CodeEntry (:doc |)
+        'leaf $ %{} 'CodeEntry
           :code $ quote $ def leaf
             decode-map-as
               {} (:text |)
                 :children $ {}
               Map Tag unfolding-leaf.schema/LeafField
-          :examples $ []
           :schema $ quote $ Map Tag LeafField
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             {} $ :leaf leaf
-          :examples $ []
           :schema $ quote $ Map Tag (Map Tag LeafField)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.schema
     'unfolding-leaf.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (db op op-id op-time)
             match op
               (:leaf/add d) (leaf/add db d op-id op-time)
@@ -254,7 +226,6 @@
                   _ $ raise "||Expected a path at the start of :leaf/text\""
               (:leaf/set-text path value) (leaf/text db path value)
               (:leaf/rm d) (leaf/rm db d op-id op-time)
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag unfolding-leaf.schema/LeafField
             , Op String Number
@@ -280,13 +251,12 @@
               assert= expected-added added
               assert= (leaf/text expected-added child-path |hello) renamed
               assert= initial removed
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.updater
-          :require (unfolding-leaf.updater.leaf :as leaf)
-            unfolding-leaf.schema :refer $ Op
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.updater $ :require (unfolding-leaf.updater.leaf :as leaf)
+          unfolding-leaf.schema :refer $ Op
     'unfolding-leaf.updater.leaf $ %{} 'FileEntry
       :defs $ {}
-        'add $ %{} 'CodeEntry (:doc |)
+        'add $ %{} 'CodeEntry
           :code $ quote $ defn add (db op-data op-id op-time)
             let
                 new-leaf $ assoc schema/leaf :id op-id
@@ -299,13 +269,12 @@
                           (Map m) m
                       (:none) ({})
                   assoc leaf :children $ assoc children op-id new-leaf
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
             List schema/PathKey
             , String Number
               -> $ Map Tag $ Map Tag schema/LeafField
-        'dissoc-leaf-in $ %{} 'CodeEntry (:doc |)
+        'dissoc-leaf-in $ %{} 'CodeEntry
           :code $ quote $ defn dissoc-leaf-in (leaf steps)
             match (first steps)
               (:some step)
@@ -337,10 +306,9 @@
                       , leaf
                   (String _s) leaf
               (:none) leaf
-          :examples $ []
           :schema $ quote $ Fn (Map Tag schema/LeafField) (List schema/PathKey)
             -> $ Map Tag schema/LeafField
-        'rm $ %{} 'CodeEntry (:doc |)
+        'rm $ %{} 'CodeEntry
           :code $ quote $ defn rm (db op-data op-id op-time)
             match (first op-data)
               (:some root-step)
@@ -355,22 +323,20 @@
                           (:none) db
                   (String _s) db
               (:none) db
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
             List schema/PathKey
             , String Number
               -> $ Map Tag $ Map Tag schema/LeafField
-        'text $ %{} 'CodeEntry (:doc |)
+        'text $ %{} 'CodeEntry
           :code $ quote $ defn text (db path value)
             update-db-leaf db path $ fn (leaf) (assoc leaf :text value)
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
             List schema/PathKey
             , String
               -> $ Map Tag $ Map Tag schema/LeafField
-        'update-db-leaf $ %{} 'CodeEntry (:doc |)
+        'update-db-leaf $ %{} 'CodeEntry
           :code $ quote $ defn update-db-leaf (db path f)
             match (first path)
               (:some root-step)
@@ -382,14 +348,13 @@
                       (:none) db
                   (String _s) db
               (:none) db
-          :examples $ []
           :schema $ quote $ Fn
             Map Tag $ Map Tag schema/LeafField
             List schema/PathKey
             Fn (Map Tag schema/LeafField)
               -> $ Map Tag schema/LeafField
             -> $ Map Tag $ Map Tag schema/LeafField
-        'update-leaf-in $ %{} 'CodeEntry (:doc |)
+        'update-leaf-in $ %{} 'CodeEntry
           :code $ quote $ defn update-leaf-in (leaf steps f)
             if (empty? steps) (f leaf)
               match (first steps)
@@ -418,20 +383,17 @@
                         , leaf
                     (String _s) leaf
                 (:none) leaf
-          :examples $ []
           :schema $ quote $ Fn (Map Tag schema/LeafField) (List schema/PathKey)
             Fn (Map Tag schema/LeafField)
               -> $ Map Tag schema/LeafField
             -> $ Map Tag schema/LeafField
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.updater.leaf
-          :require $ unfolding-leaf.schema :as schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.updater.leaf $ :require (unfolding-leaf.schema :as schema)
     'unfolding-leaf.util.width $ %{} 'FileEntry
       :defs $ {} $ 'meature-width
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn meature-width (text font-size font-family)
             * 8 $ .len text
-          :examples $ []
           :schema $ quote $ Fn String String String (-> Number)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns unfolding-leaf.util.width
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns unfolding-leaf.util.width
