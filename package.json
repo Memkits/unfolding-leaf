@@ -13,9 +13,6 @@
     "url": "git@github.com:Memkits/unfolding-leaf.git"
   },
   "author": "jiyinyiyong",
-  "dependencies": {
-    "@calcit/procs": "0.79.0"
-  },
   "license": "MIT",
   "devDependencies": {
     "bottom-tip": "^0.1.5",
