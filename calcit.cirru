@@ -232,20 +232,19 @@
               -> $ Map Tag $ Map Tag unfolding-leaf.schema/LeafField
           :tests $ [] $ %{} 'TestEntry (:name |nominal-leaf-operations)
             :code $ quote $ let
-                initial $ {} $ :leaf
-                  {} (:text |)
-                    :children $ {}
-                child-path $ [] :leaf :children |child
+                initial unfolding-leaf.schema/store
+                child-path $ decode-map-as ([] :leaf :children |child) (List unfolding-leaf.schema/PathKey)
                 added $ updater initial
                   Op :leaf/add $ [] :leaf
                   , |child 0
-                expected-added $ {} $ :leaf
-                  {} (:text |)
+                expected-added $ decode-map-as
+                  {} $ :leaf $ {} (:text |)
                     :children $ {} $ |child
                       {} (:id |child) (:text |)
                         :children $ {}
+                  Map Tag $ Map Tag unfolding-leaf.schema/LeafField
                 renamed $ updater added
-                  Op :leaf/text $ [] child-path |hello
+                  Op :leaf/text $ decode-map-as ([] child-path |hello) (List unfolding-leaf.schema/TextOperand)
                   , |text-op 1
                 removed $ updater renamed (Op :leaf/rm child-path) |remove-op 2
               assert= expected-added added
