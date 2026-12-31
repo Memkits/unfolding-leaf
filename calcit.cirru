@@ -19,6 +19,7 @@
           :schema $ quote $ Fn
             reel.typed/State unfolding-leaf.schema/Op $ Map Tag $ Map Tag unfolding-leaf.schema/LeafField
             -> respo.schema/Component
+            :features :io :state
       :ns $ %{} 'NsEntry $ :code
         quote $ ns unfolding-leaf.comp.container $ :require
           hsl.core :refer $ hsl
@@ -32,7 +33,7 @@
             comp-node
               decode-map-as (dissoc leaf :id) 'unfolding-leaf.schema/LeafView
               , path
-          :schema $ quote $ Fn (Map Tag V) (List unfolding-leaf.schema/PathKey) (-> respo.schema/Component) (:generics V)
+          :schema $ quote $ Fn (Map Tag V) (List unfolding-leaf.schema/PathKey) (-> respo.schema/Component) (:generics V) (:features :io :state)
         'comp-node $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-node (leaf path)
             let
@@ -61,7 +62,7 @@
                       Some $ button $ {} (:inner-text |rm) (:style style-button)
                         :on $ {} $ :click (handle-rm path)
                       , None
-          :schema $ quote $ Fn unfolding-leaf.schema/LeafView (List unfolding-leaf.schema/PathKey) (-> respo.schema/Component)
+          :schema $ quote $ Fn unfolding-leaf.schema/LeafView (List unfolding-leaf.schema/PathKey) (-> respo.schema/Component) (:features :io :state)
         'handle-add $ %{} 'CodeEntry
           :code $ quote $ defn handle-add (path)
             fn (e d!)
